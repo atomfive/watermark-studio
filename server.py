@@ -18,6 +18,7 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
 if __name__ == '__main__':
     handler = functools.partial(NoCacheHandler, directory=ROOT)
     socketserver.TCPServer.allow_reuse_address = True
-    with socketserver.TCPServer(('', PORT), handler) as httpd:
+    # 仅绑定本机回环地址，避免局域网其他设备访问
+    with socketserver.TCPServer(('127.0.0.1', PORT), handler) as httpd:
         print('Watermark server running at http://127.0.0.1:%d/' % PORT, flush=True)
         httpd.serve_forever()
