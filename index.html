@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <title>图片水印工具</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" type="text/css" href="stylesheets/stylesheet.css?v=5">
+</head>
+
+<body>
+    <header class="app-header">
+        <div class="brand">
+            <h1>图片水印工具</h1>
+            <span class="badge">本地处理 · 图片不上传</span>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="btn" id="resetBtn">重置</button>
+        </div>
+    </header>
+
+    <main class="workspace">
+        <aside class="sidebar">
+            <form id="watermarkConfig" autocomplete="off">
+                <div class="segmented" id="modeSwitch">
+                    <button type="button" data-mode="text" class="active">文字水印</button>
+                    <button type="button" data-mode="image">图片水印</button>
+                </div>
+                <input type="hidden" name="wmMode" id="wmMode" value="text">
+
+                <div class="section">
+                    <h3 class="section-title">底图</h3>
+                    <div class="dropzone" id="baseDropzone">
+                        <div class="dropzone-icon">＋</div>
+                        <div class="dropzone-text">
+                            <div class="dropzone-title">选择或拖入底图</div>
+                            <div class="dropzone-sub" id="baseFileInfo">当前：示例图片</div>
+                        </div>
+                        <input type="file" id="baseFile" class="file-input" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">水印内容</h3>
+
+                    <div id="textModeFields" class="mode-panel">
+                        <div class="field">
+                            <label for="text">水印文字</label>
+                            <div class="field-control">
+                                <input type="text" id="text" name="text" value="© Watermark" placeholder="输入水印文字">
+                            </div>
+                        </div>
+                        <div class="field-row" id="textConfig">
+                            <div class="field">
+                                <label for="textWidth">框宽</label>
+                                <div class="field-control">
+                                    <input type="number" name="textWidth" id="textWidth" value="130">
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="textSize">字号</label>
+                                <div class="field-control">
+                                    <input type="number" name="textSize" id="textSize" value="12">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="textColor">文字色</label>
+                            <div class="field-control">
+                                <input type="text" name="textColor" id="textColor" value="#ffffff"
+                                    placeholder="#fff 或 rgba(...)">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="textBg">背景色</label>
+                            <div class="field-control">
+                                <input type="text" name="textBg" id="textBg" value="rgba(0, 0, 0, 0.4)"
+                                    placeholder="rgba(0,0,0,0)">
+                            </div>
+                        </div>
+                        <p class="hint">背景色填 <code>rgba(0,0,0,0)</code> 可透明；此时把不透明度设为 <code>100%</code> 文字才不被淡化。</p>
+                    </div>
+
+                    <div id="imageModeFields" class="mode-panel" style="display: none;">
+                        <div class="dropzone" id="logoDropzone">
+                            <div class="dropzone-icon">▣</div>
+                            <div class="dropzone-text">
+                                <div class="dropzone-title">选择或拖入水印图片</div>
+                                <div class="dropzone-sub" id="pathFileInfo">或填写下方路径 / URL</div>
+                            </div>
+                            <input type="file" id="pathFile" class="file-input" accept="image/*">
+                        </div>
+                        <div class="field" style="margin-top: 10px;">
+                            <label for="path">图片路径</label>
+                            <div class="field-control">
+                                <input type="text" name="path" id="path" value="watermark.png"
+                                    placeholder="相对路径或 URL">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">位置与外观</h3>
+                    <div class="field">
+                        <label>位置</label>
+                        <div class="position-wrap">
+                            <div class="position-grid" id="gravityGrid">
+                                <button type="button" data-gravity="nw" title="左上"></button>
+                                <button type="button" data-gravity="n" title="上中"></button>
+                                <button type="button" data-gravity="ne" title="右上"></button>
+                                <button type="button" data-gravity="w" title="左中"></button>
+                                <button type="button" data-gravity="c" title="居中"></button>
+                                <button type="button" data-gravity="e" title="右中"></button>
+                                <button type="button" data-gravity="sw" title="左下"></button>
+                                <button type="button" data-gravity="s" title="下中"></button>
+                                <button type="button" data-gravity="se" class="active" title="右下"></button>
+                            </div>
+                            <select name="gravity" id="gravity" style="display: none;">
+                                <option value="nw">左上</option>
+                                <option value="n">上中</option>
+                                <option value="ne">右上</option>
+                                <option value="w">左中</option>
+                                <option value="c">居中</option>
+                                <option value="e">右中</option>
+                                <option value="sw">左下</option>
+                                <option value="s">下中</option>
+                                <option value="se" selected>右下</option>
+                            </select>
+                            <span class="hint" id="gravityHint" style="margin: 0;">右下角</span>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="opacity">不透明度</label>
+                        <div class="field-control">
+                            <input type="range" name="opacity" id="opacity" min="0" max="1" step="0.05" value="0.7">
+                            <span class="range-value" id="opacityValue">70%</span>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="margin">边距 / 间距</label>
+                        <div class="field-control">
+                            <input type="number" name="margin" id="margin" min="0" value="10">
+                            <span class="range-value">px</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">平铺重复</h3>
+                    <label class="switch">
+                        <input type="checkbox" name="tile" id="tile">
+                        <span class="switch-track"></span>
+                        <span>平铺水印</span>
+                    </label>
+                    <div id="tileFields" style="display: none;">
+                        <div class="field" style="margin-top: 12px;">
+                            <label for="tileAngle">倾斜角度</label>
+                            <div class="field-control">
+                                <input type="range" name="tileAngle" id="tileAngle" min="-180" max="180" step="5"
+                                    value="0">
+                                <span class="range-value" id="tileAngleValue">0°</span>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="tileRowGap">行间距</label>
+                            <div class="field-control">
+                                <input type="text" name="tileRowGap" id="tileRowGap" placeholder="留空同边距">
+                                <span class="range-value">px</span>
+                            </div>
+                        </div>
+                        <p class="hint">平铺时位置失效；倾斜旋转的是整个平铺网格，同行水印保持整齐。</p>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">输出</h3>
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="outputWidth">宽度</label>
+                            <div class="field-control">
+                                <input type="text" name="outputWidth" id="outputWidth" value="auto">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="outputHeight">高度</label>
+                            <div class="field-control">
+                                <input type="text" name="outputHeight" id="outputHeight" value="auto">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="outputType">格式</label>
+                        <div class="field-control">
+                            <select name="outputType" id="outputType">
+                                <option value="jpeg" selected>JPEG</option>
+                                <option value="png">PNG</option>
+                                <option value="webp">WebP</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </aside>
+
+        <section class="stage">
+            <div class="stage-head">
+                <h2>实时预览</h2>
+                <span class="stage-meta" id="baseMeta">示例底图</span>
+            </div>
+            <div class="canvas" id="canvas">
+                <img id="imageDemo" src="images/1.png" alt="水印预览">
+            </div>
+            <div class="stage-foot">
+                <span class="stage-foot-note" id="resultMeta">调整左侧参数即时预览</span>
+                <a class="btn btn-primary" id="downloadBtn" href="#" download="watermarked.jpg" aria-disabled="true">下载图片</a>
+            </div>
+        </section>
+    </main>
+
+    <script src="vendor/jquery.min.js?v=5"></script>
+    <script src="dist/jquery.watermark.min.js?v=5"></script>
+    <script src="javascripts/main.js?v=5"></script>
+</body>
+
+</html>

@@ -1,0 +1,21 @@
+# 备份与本地调试残留
+*.bak
+*.bak2
+*.bak3
+*.bak4
+demo-source.html
+index-original.html
+_*.html
+_preview.png
+
+# 上游项目未使用的文件
+stylesheets/normalize.css
+stylesheets/github-light.css
+READMEvi.md
+bower.json
+package.json
+watermark.jquery.json
+
+# 系统文件
+Thumbs.db
+.DS_Store
